@@ -71,9 +71,25 @@ except ValueError:          #except ist wie catch in Java
 # Python ist eine Interpretor Sprache, der Code wird Zeile für Zeile ausgeführt
 # Compiler Sprachen (zB C) werden erst in Maschinensprache übersetzt und dann ausgeführt
 
+#Vorteil Interpretor:
+#   Garbage collector (auch nachteil (langsamer, man muss sich aber nicht selbst darum kümmern)
+#   Funktioniert auf jedem System für das einen Interpretor gibt.
+
+#Nachteil Interpretor: 
+#   Garbage collector (langsamer)
+
+
+#Java
+#hybrid
+#.class datei: Teile werden compiliert und anderes interpretiert, compiliert werden
+#  sachen, die immer gleich sind (zb forschleifen), print ist systemabhängig,
+#   deshalb ist das ASCI-zeichen un muss von system interperetiert werden
+#   wir können nicht wissen welche grafikkarte zb der user pc hat.  
+
 # Iterativ und rekursiv
 # Iterativ: Schleifen (while, for)
 # Rekursiv: Funktion ruft sich selbst auf und endet erst durch break
+# intern wird eine Rekursion immer in eine Iteration umgewandelt.
 
 #Instanz und Referenz:
 # Instanz: Objekt, das von einer Klasse erzeugt wird
@@ -104,6 +120,8 @@ except ValueError:          #except ist wie catch in Java
 # es gibt dann also zwei Arrays, das alte und das neue, das alte wird dann gelöscht (garbage collector)
 a = [1, 'a', 2] # eckige Klammer ist eine Array List
 type(a) # <class 'list'>, Liste, ist eine Array List
+# ende der Liste: immer Null (ist ein Platzhalter) 
+# Zero device null (fixe addresse im Betriebsystem auf welches man zugreifen kann). 
 
 #map : schlüssel-Wert-Paar, wie ein Dictionary, aber mit fester Größe, kann nicht erweitert werden
 #map defintion:  in python: Dictionary, in Java: HashMap, in C#: Dictionary 
@@ -112,3 +130,23 @@ type(a) # <class 'list'>, Liste, ist eine Array List
 # Liste von 45 erstellen 
 # Wenn die Zahl schon einmal gezogen wurdem schaut man in der Liste der 45 zahlen nach,
 # zb man zieht Index 20 (also zahl 21), dann nimmt man diesen index und swappt das mit index 45
+
+
+
+# int(input("Eingeben: "))
+# input ist immer eine zeichenkette
+# int ... ist hier Parsen, KEIN Type Hint!
+
+
+#map.
+#set comprehension ist eine Datenstruktur, nur nicht unike
+
+
+#python ist in C-programmiert, deshalb machen maps oder listcomprehension sinn,
+#   da diese C in (interpeteror (es gibt zb CPYthon und J(Java)Python)
+    #interpertor kann fertigen C-Code holen
+
+#speicher: 
+#   pool von primitiven variablen (pointer zeigen dann immer auf zb eine zahl1 
+
+#Datenstruktur speichert keine Date, sondern Pointer auf Daten

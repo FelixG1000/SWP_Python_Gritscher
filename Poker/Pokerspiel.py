@@ -3,37 +3,26 @@
 
 import random
 
-farben = ["Herz", "Karo", "Pik", "Kreuz"]
-symbole = ["2", "3", "4", "5", "6", "7", "8", "9", "10",
-           "Bube", "Dame", "König", "Ass"]
-
-anzahlFarben = len(farben)  # 4
-anzahlSymbole = len(symbole)    # 13
-anzahlKarten = anzahlFarben * anzahlSymbole   # 52
-
-# jede Karte ist eine Zahl von 0 bis 51
-deck = []
-for n in range(anzahlKarten):
-    deck.append(n)
-
 
 # Farbe und Symbol aus Kartennummer ausrechnen
-def farbeVon(karte):
-    return karte // anzahlSymbole # Floor Division: 0 bis 3
+def farbeVon(karte: int, anzahlSymbole: int) -> int:
+    return karte // anzahlSymbole   # # Floor Division: 0 bis 3
 
 
-def symbolVon(karte):
+def symbolVon(karte: int, anzahlSymbole: int) -> int:
     return karte % anzahlSymbole    # Modulo (Rest): 0 bis 12
 
 
-def kartenName(karte):
-    return farben[farbeVon(karte)] + " " + symbole[symbolVon(karte)]
+def kartenName(karte: int, farben: list, symbole: list) -> str:
+    farbe = farbeVon(karte, len(symbole))
+    symbol = symbolVon(karte, len(symbole))
+    return farben[farbe] + " " + symbole[symbol]
 
 
 # gezogene Karte wird mit der letzten noch nicht gezogenen stelle getauscht
-def kartenZiehen(anzahl):
+def kartenZiehen(deck: list, anzahl: int) -> list:
     hand = []
-    letzterIndex = anzahlKarten - 1     # am Anfang 51
+    letzterIndex = len(deck) - 1     # Anfang 51
 
     for ziehen in range(anzahl):
         index = random.randint(0, letzterIndex)
@@ -49,36 +38,35 @@ def kartenZiehen(anzahl):
     return hand
 
 
-
-
-
 # Ergebnis Liste mit 13 Stellen Stelle 0=Anzahl der 2er
-def symboleZählen(hand):
+def symboleZählen(hand: list, anzahlSymbole: int) -> list:
     zähler = []
     for i in range(anzahlSymbole):
         zähler.append(0)
 
     for karte in hand:
-        zähler[symbolVon(karte)] = zähler[symbolVon(karte)] + 1
+        symbol = symbolVon(karte, anzahlSymbole)
+        zähler[symbol] = zähler[symbol] + 1
 
     return zähler
 
 
-#Liste mit 4 Stellen (den farben)
-def farbenZählen(hand):
+#Liste mit 4 Stellen den farben)
+def farbenZählen(hand: list, anzahlFarben: int, anzahlSymbole: int) -> list:
     zähler = []
     for i in range(anzahlFarben):
         zähler.append(0)
 
     for karte in hand:
-        zähler[farbeVon(karte)] = zähler[farbeVon(karte)] + 1
+        farbe = farbeVon(karte, anzahlSymbole)
+        zähler[farbe] = zähler[farbe] + 1
 
     return zähler
 
 
 # wie viele Symbole kommen genau anzahl mal vor
-def anzahlGleiche(hand, anzahl):
-    zähler = symboleZählen(hand)
+def anzahlGleiche(hand: list, anzahl: int, anzahlSymbole: int) -> int:
+    zähler = symboleZählen(hand, anzahlSymbole)
     ergebnis = 0
     for i in zähler:
         if i == anzahl:
@@ -86,130 +74,173 @@ def anzahlGleiche(hand, anzahl):
     return ergebnis
 
 
-def istPaar(hand):
-    return anzahlGleiche(hand, 2) == 1 and anzahlGleiche(hand, 3) == 0
+
+#von höchster zu niedrigster kombination
+# 5 aufeinanderfolgende symbole, höchste Karte ist das Ass
+def istRoyalFlush(hand: list, anzahlFarben: int, anzahlSymbole: int, handGröße: int) -> bool:
+    zähler = symboleZählen(hand, anzahlSymbole)
+    ass = anzahlSymbole - 1
+    niedrigste = anzahlSymbole - handGröße   # Stelle der 10 (13-5=8.stelle)
+    return (istStraightFlush(hand, anzahlFarben, anzahlSymbole, handGröße) and zähler[niedrigste] == 1 and zähler[ass] == 1)
 
 
-def istZweiPaare(hand):
-    return anzahlGleiche(hand, 2) == 2
+def istStraightFlush(hand: list, anzahlFarben: int, anzahlSymbole: int, handGröße: int) -> bool:
+    return (istStraße(hand, anzahlSymbole, handGröße) and istFlush(hand, anzahlFarben, anzahlSymbole, handGröße))
 
 
-def istDrilling(hand):
-    return anzahlGleiche(hand, 3) == 1 and anzahlGleiche(hand, 2) == 0
+def istPoker(hand: list, anzahlSymbole: int) -> bool:
+    return anzahlGleiche(hand, 4, anzahlSymbole) == 1
 
 
-def istFullHouse(hand):
-    return anzahlGleiche(hand, 3) == 1 and anzahlGleiche(hand, 2) == 1
+# Drilling und Paar gleichzeitig
+#  hier braucht es die Bedinung noch, sonst wäre jeder drilling ein Full House
+def istFullHouse(hand: list, anzahlSymbole: int) -> bool:
+    return (anzahlGleiche(hand, 3, anzahlSymbole) == 1 and anzahlGleiche(hand, 2, anzahlSymbole) == 1)
 
 
-def istPoker(hand):
-    return anzahlGleiche(hand, 4) == 1
-
-
-# alle 5 Karten haben dieselbe Farbe
-def istFlush(hand):
-    zähler = farbenZählen(hand)
+# alle Karten der Hand haben dieselbe Farbe
+def istFlush(hand: list, anzahlFarben: int, anzahlSymbole: int, handGröße: int) -> bool:
+    zähler = farbenZählen(hand, anzahlFarben, anzahlSymbole)
     for i in zähler:
-        if i == 5:
+        if i == handGröße:
             return True
     return False
 
 
-# 5 aufeinanderfolgende symbole jedes genau einmal
-def istStraße(hand):
-    zähler = symboleZählen(hand)
+# handGröße (5) aufeinanderfolgende symbole jedes genau einmal
+def istStraße(hand: list, anzahlSymbole: int, handGröße: int) -> bool:
+    zähler = symboleZählen(hand, anzahlSymbole)
+    ass = anzahlSymbole - 1 #also 13-1=12 (Ass)
 
-    # (Stellen 12, 0, 1, 2, 3) 12 wegen Ass
-    if (zähler[12] == 1 and zähler[0] == 1 and zähler[1] == 1
-            and zähler[2] == 1 and zähler[3] == 1):
-        return True
-
-    # normale Straße beginnt von Stelle 0-8
-    for start in range(9):
-        gefunden = 0
-        for i in range(start, start + 5):
+    # Ass zählt auch als niedrigste Karte ass, 2, 3, 4, 5
+    gefunden = 0
+    if zähler[ass] == 1:
+        gefunden = 1
+        for i in range(handGröße - 1):  #nur noch stellen 0, 1, 2, 3
             if zähler[i] == 1:
                 gefunden = gefunden + 1
-        if gefunden == 5:
+    if gefunden == handGröße:
+        return True
+
+    # normale Straße beginnt von Stelle 0-8 (anzahlSymbole - handGröße)
+    for start in range(anzahlSymbole - handGröße + 1):
+        gefunden = 0
+        for i in range(start, start + handGröße):
+            if zähler[i] == 1:
+                gefunden = gefunden + 1
+        if gefunden == handGröße:
             return True
 
     return False
 
 
-def istStraightFlush(hand):
-    return istStraße(hand) and istFlush(hand)
+# full house vorher ausgeschlossen
+def istDrilling(hand: list, anzahlSymbole: int) -> bool:
+    return anzahlGleiche(hand, 3, anzahlSymbole) == 1
 
 
-def istRoyalFlush(hand):
-    zähler = symboleZählen(hand)
-    return istStraightFlush(hand) and zähler[8] == 1 and zähler[12] == 1
+def istZweiPaare(hand: list, anzahlSymbole: int) -> bool:
+    return anzahlGleiche(hand, 2, anzahlSymbole) == 2
 
 
-# von der höchsten zur niedrigsten Kombination damit nicht bei flush beendet wird sollte es royal flush sein.
-def kombination(hand):
-    if istRoyalFlush(hand):
+# full house und 2 paare vorher ausgeschlossen
+def istPaar(hand: list, anzahlSymbole: int) -> bool:
+    return anzahlGleiche(hand, 2, anzahlSymbole) == 1
+
+
+# von der höchsten zur niedrigsten Kombination damit nicht bei flush beendet wird sollte es royal flush sein
+def kombination(hand: list, anzahlFarben: int, anzahlSymbole: int, handGröße: int) -> str:
+    if istRoyalFlush(hand, anzahlFarben, anzahlSymbole, handGröße):
         return "Royal Flush"
-    elif istStraightFlush(hand):
+    elif istStraightFlush(hand, anzahlFarben, anzahlSymbole, handGröße):
         return "Straight Flush"
-    elif istPoker(hand):
+    elif istPoker(hand, anzahlSymbole):
         return "Poker"
-    elif istFullHouse(hand):
+    elif istFullHouse(hand, anzahlSymbole):
         return "Full House"
-    elif istFlush(hand):
+    elif istFlush(hand, anzahlFarben, anzahlSymbole, handGröße):
         return "Flush"
-    elif istStraße(hand):
+    elif istStraße(hand, anzahlSymbole, handGröße):
         return "Straße"
-    elif istDrilling(hand):
+    elif istDrilling(hand, anzahlSymbole):
         return "Drilling"
-    elif istZweiPaare(hand):
+    elif istZweiPaare(hand, anzahlSymbole):
         return "Zwei Paare"
-    elif istPaar(hand):
+    elif istPaar(hand, anzahlSymbole):
         return "Paar"
     else:
         return "Höchste Karte"
 
 
+def main() -> None:
+    farben = ["Herz", "Karo", "Pik", "Kreuz"]
+    symbole = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "Bube", "Dame", "König", "Ass"]
+
+    anzahlFarben = len(farben)
+    anzahlSymbole = len(symbole)
+    anzahlKarten = anzahlFarben * anzahlSymbole # 52
+    handGröße = 5   # Karten pro Hand
+
+    # jede karte ist eine Zahl von 0 bis 51
+    deck = []
+    for n in range(anzahlKarten):
+        deck.append(n)
+
+    hand = kartenZiehen(deck, handGröße)
+    print("gezogene Karten:")
+    for karte in hand:
+        print(kartenName(karte, farben, symbole))
+    print("Kombination:", kombination(hand, anzahlFarben, anzahlSymbole, handGröße))
+    print()
 
 
 
-
-hand = kartenZiehen(5)
-print("gezogene Karten:")
-for karte in hand:
-    print(kartenName(karte))
-print("Kombination:", kombination(hand))
-print()
+    namen = ["Royal Flush", "Straight Flush", "Poker", "Full House", "Flush", "Straße", "Drilling", "Zwei Paare", "Paar", "Höchste Karte"]
 
 
-namen = ["Royal Flush", "Straight Flush", "Poker", "Full House", "Flush",
-         "Straße", "Drilling", "Zwei Paare", "Paar", "Höchste Karte"]
+    stat = {}
+    for name in namen:
+        stat[name] = 0
 
-stat = {}
-for name in namen:
-    stat[name] = 0
 
-anzahlSpiele = 100000
+    print("Wie oft soll gespielt werden?")
+    eingabe = input()
 
-for spiel in range(anzahlSpiele):
-    hand = kartenZiehen(5)
-    ergebnis = kombination(hand)
-    stat[ergebnis] = stat[ergebnis] + 1
 
-# reale Anteile in Prozent
-richtig = {}
-richtig["Royal Flush"] = 0.000154
-richtig["Straight Flush"] = 0.00139
-richtig["Poker"] = 0.0240
-richtig["Full House"] = 0.144
-richtig["Flush"] = 0.197
-richtig["Straße"] = 0.392
-richtig["Drilling"] = 2.11
-richtig["Zwei Paare"] = 4.75
-richtig["Paar"] = 42.26
-richtig["Höchste Karte"] = 50.12
 
-print("Ergebnis nach", anzahlSpiele, "Spielen:")
-for name in namen:
-    prozent = stat[name] / anzahlSpiele * 100
-    prozent = round(prozent, 4) 
-    print(name, ":", stat[name], "mal=", prozent, "%", "(Richtig:", richtig[name], "%)")
+    try:
+        anzahlSpiele = int(eingabe) #parsen da sonst string
+    except ValueError:
+        print("Keine gültige Zahl eingegeben.")
+        return   # main() beenden
+
+    for spiel in range(anzahlSpiele):
+        hand = kartenZiehen(deck, handGröße)
+        ergebnis = kombination(hand, anzahlFarben, anzahlSymbole, handGröße)
+        stat[ergebnis] = stat[ergebnis] + 1
+
+
+    # externe datei (eventuell)
+    # reale Anteile in Prozent
+    richtig = {}
+    richtig["Royal Flush"] = 0.000154
+    richtig["Straight Flush"] = 0.00139
+    richtig["Poker"] = 0.0240
+    richtig["Full House"] = 0.144
+    richtig["Flush"] = 0.197
+    richtig["Straße"] = 0.392
+    richtig["Drilling"] = 2.11
+    richtig["Zwei Paare"] = 4.75
+    richtig["Paar"] = 42.26
+    richtig["Höchste Karte"] = 50.12
+
+    # Ternärer operator dict
+    wort = {True: "Spiel", False: "Spielen"}[anzahlSpiele == 1]
+    print(f"Ergebnisse nach {anzahlSpiele} {wort}:")
+    for name in namen:
+        prozent = stat[name] / anzahlSpiele * 100
+        print(f"{name}: {stat[name]} mal = {prozent:.2f} % ," f"(Richtig: {richtig[name]} %)")
+
+
+if __name__ == "__main__":
+    main()
